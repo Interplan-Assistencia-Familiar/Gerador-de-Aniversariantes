@@ -3,16 +3,14 @@
    escuro = A4 em pé · claro = A4 deitado
    ink: título, nomes e datas · barra/barraTxt: faixa do mês · mes: "do mês" · linha: moldura */
 const BRANDS={
-  interplan:{nome:'Interplan',logoW:702,
+  /* Interplan e Interpet saem na mesma arte, no verde da Interplan. O símbolo ao lado do nome diz de qual empresa é a pessoa. */
+  interplan:{nome:'Interplan e Interpet',arquivo:'interplan-interpet',juntas:['interplan','interpet'],
     escuro:{bg:['#00652F','#005427'],brilho:'rgba(60,160,90,.42)',ink:'#fff',barra:'#75B900',barraTxt:'#fff',mes:'#7BBF00',linha:'rgba(255,255,255,.85)',
-      logo:{'#c7c6c6':'#fff','#026838':'#fff'},folha:'#78B52A',contorno:'#fff'},
+      logo:{'#c7c6c6':'#fff','#026838':'#fff'},folha:'#78B52A',contorno:'#fff',
+      logoPet:{'#a78dc1':'#fff','#e0daed':'rgba(255,255,255,.4)'},iconePet:{'#a78dc1':'#fff','#e0daed':'#78B52A'}},
     claro:{bg:'#CFD5D2',cartao:'#CDD3D0',ink:'#1A5C2D',barra:'#69C52F',barraTxt:'#fff',mes:'#69C52F',linha:'#1A5C2D',
-      logo:{'#c7c6c6':'#1A5C2D','#026838':'#1A5C2D'},folha:'#69C52F',contorno:'#fff'}},
-  interpet:{nome:'Interpet',logoW:620,simbolo:{idx:[0,1,2,3],box:[0,0,404,407]},fundo:{w:.95,x:.38,y:.42},
-    escuro:{bg:['#6A4F8C','#3A2952'],brilho:'rgba(190,160,225,.34)',ink:'#fff',barra:'#A78DC1',barraTxt:'#fff',mes:'#CDB2EC',linha:'rgba(255,255,255,.85)',
-      logo:{'#a78dc1':'#fff','#e0daed':'rgba(255,255,255,.35)'},icone:{'#a78dc1':'#fff','#e0daed':'#A78DC1'}},
-    claro:{bg:'#DDD8E4',cartao:'#DAD4E2',ink:'#4B3570',barra:'#9B7DBA',barraTxt:'#fff',mes:'#9B7DBA',linha:'#4B3570',
-      logo:{'#a78dc1':'#6A4F8C','#e0daed':'#B7A3D0'},icone:{'#a78dc1':'#6A4F8C','#e0daed':'#fff'}}},
+      logo:{'#c7c6c6':'#1A5C2D','#026838':'#1A5C2D'},folha:'#69C52F',contorno:'#fff',
+      logoPet:{'#a78dc1':'#1A5C2D','#e0daed':'#8DB898'},iconePet:{'#a78dc1':'#1A5C2D','#e0daed':'#fff'}}},
   amax:{nome:'Amax',logoW:500,simbolo:{idx:[0],box:[1085,0,556,510],corte:[[1130,520],[1230,330],[1230,-10],[1660,-10],[1660,520]]},fundo:{w:1.45,x:-.25,y:.62},
     escuro:{bg:['#46691D','#23390D'],brilho:'rgba(150,200,70,.30)',ink:'#fff',barra:'#F07F1A',barraTxt:'#fff',mes:'#F7902F',linha:'rgba(255,255,255,.85)',
       logo:{},icone:{}},
@@ -29,7 +27,9 @@ const BRANDS={
     claro:{bg:'#D6DBE4',cartao:'#D2D8E2',ink:'#1A2F6B',barra:'#4F93EC',barraTxt:'#fff',mes:'#3F82DC',linha:'#1A2F6B',
       logo:{'#4f93ec':'#1A2F6B'},icone:{'#4f93ec':'#3F82DC'}}}
 };
-const ORDEM=['interplan','interpet','amax','dearo','amoreterno'];
+const ORDEM=['interplan','amax','dearo','amoreterno'];
+const EMPRESAS={interplan:'Interplan',interpet:'Interpet'};
+const SIMBOLO_PET={idx:[0,1,2,3],box:[0,0,404,407]};
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const DIAS=[31,29,31,30,31,30,31,31,30,31,30,31];
 const FRASE='Vocês fazem parte da nossa família,\ne juntos construiremos uma linda história.';
@@ -119,7 +119,7 @@ function duasLinhas(nome){ /* quebra no ponto mais equilibrado; "da/de/dos" fica
 const diaOk=d=>{const n=+d;return Number.isInteger(n)&&n>=1&&n<=DIAS[S.mes]};
 const dois=n=>String(n).padStart(2,'0');
 function itens(){
-  return lista().filter(p=>p.n.trim()).map(p=>({linhas:duasLinhas(p.n),dia:diaOk(p.d)?+p.d:null}))
+  return lista().filter(p=>p.n.trim()).map(p=>({pet:!!BRANDS[S.brand].juntas&&p.e==='interpet',linhas:duasLinhas(p.n),dia:diaOk(p.d)?+p.d:null}))
     .sort((a,b)=>(a.dia??99)-(b.dia??99))
     .map(p=>({...p,data:p.dia?dois(p.dia)+'.'+dois(S.mes+1):''}));
 }
@@ -154,16 +154,16 @@ function distribuir(its,W,H,deitado){
   });
   return {s:m.s,out};
 }
-function icone(key,C,x,y){
-  const B=BRANDS[key];
-  if(!B.simbolo){ /* folha da Interplan */
+function icone(key,C,x,y,pet){
+  const sim=pet?SIMBOLO_PET:BRANDS[key].simbolo;
+  if(!sim){ /* folha da Interplan */
     ctx.strokeStyle=C.contorno;ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(x+12,y+20,156,150,[18,14,142,6]);ctx.stroke();
     ctx.fillStyle=C.folha;ctx.beginPath();ctx.roundRect(x,y,113,113,[108,3,16,3]);ctx.fill();return;
   }
-  const b=B.simbolo.box,s=Math.min(IC/b[2],(IC+2)/b[3]);
+  const b=sim.box,s=Math.min(IC/b[2],(IC+2)/b[3]);
   ctx.save();ctx.translate(x+(IC-b[2]*s)/2,y+(170-b[3]*s)/2);ctx.scale(s,s);ctx.translate(-b[0],-b[1]);
-  if(B.simbolo.corte){ctx.beginPath();B.simbolo.corte.forEach(([a,c],i)=>i?ctx.lineTo(a,c):ctx.moveTo(a,c));ctx.clip()}
-  logo(ctx,key,0,0,LOGOS[key].vb[2],C.icone,B.simbolo.idx);ctx.restore();
+  if(sim.corte){ctx.beginPath();sim.corte.forEach(([a,c],i)=>i?ctx.lineTo(a,c):ctx.moveTo(a,c));ctx.clip()}
+  const k=pet?'interpet':key;logo(ctx,k,0,0,LOGOS[k].vb[2],pet?C.iconePet:C.icone,sim.idx);ctx.restore();
 }
 
 /* ---------- Desenho ---------- */
@@ -181,8 +181,13 @@ function draw(){
   ctx.fillStyle=C.ink;ctx.fill(T_ANI,'evenodd');ctx.fillStyle=C.mes;ctx.fill(T_MES,'evenodd');ctx.restore();
 
   /* logo e frase */
-  const L=LOGOS[S.brand],lw=B.logoW*(deitado?.76:1),lh=lw*L.vb[3]/L.vb[2];
-  logo(ctx,S.brand,W/2-lw/2,deitado?2298-lh/2:500-lh/2,lw,C.logo);
+  const alt=k=>LOGOS[k].vb[3]/LOGOS[k].vb[2],ey=deitado?2298:500,e=deitado?.8:1;
+  if(B.juntas){ /* os dois logos, com um fio no meio */
+    const a=560*e,b=450*e,g=62*e,x0=W/2-(a+b+2*g)/2;
+    logo(ctx,'interplan',x0,ey-a*alt('interplan')/2,a,C.logo);
+    ctx.fillStyle=C.linha;ctx.globalAlpha=.55;ctx.fillRect(x0+a+g-2,ey-52*e,4,104*e);ctx.globalAlpha=1;
+    logo(ctx,'interpet',x0+a+2*g,ey-b*alt('interpet')/2,b,C.logoPet);
+  }else{const lw=B.logoW*(deitado?.76:1);logo(ctx,S.brand,W/2-lw/2,ey-lw*alt(S.brand)/2,lw,C.logo)}
   ctx.textBaseline='alphabetic';ctx.textAlign='center';
   if(!deitado){
     const ls=S.frase.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,2);let t=70;
@@ -206,7 +211,7 @@ function draw(){
   for(const o of D.out){
     const ox=cx+o.x,oy=cy+o.y;
     ctx.save();ctx.translate(ox,oy);ctx.scale(D.s,D.s);
-    icone(S.brand,C,0,0);
+    icone(S.brand,C,0,0,o.it.pet);
     ctx.textAlign='left';ctx.fillStyle=C.ink;ctx.font=fonte(700,NOME);
     o.it.linhas.forEach((l,i)=>ctx.fillText(l,IC+GAP,78+i*LH));
     ctx.font=fonte(300,DATA);ctx.fillText(o.it.data,IC+GAP,78+(o.it.linhas.length-1)*LH+125);
@@ -229,16 +234,21 @@ function avisos(its,s){
 }
 
 /* ---------- Formulário ---------- */
-$('empresas').insertAdjacentHTML('beforeend',ORDEM.map((k,i)=>`<label class="emp${i===ORDEM.length-1&&ORDEM.length%2?' ultimo':''}"><input type="radio" name="empresa" value="${k}">${svgLogo(k)}<span>${BRANDS[k].nome}</span></label>`).join(''));
+$('empresas').insertAdjacentHTML('beforeend',ORDEM.map((k,i)=>`<label class="emp${i===ORDEM.length-1&&ORDEM.length%2?' ultimo':''}"><input type="radio" name="empresa" value="${k}"><div class="logos">${(BRANDS[k].juntas||[k]).map(x=>svgLogo(x)).join('')}</div><span>${BRANDS[k].nome}</span></label>`).join(''));
 $('mes').innerHTML=MESES.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
 const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const simboloBotao=k=>k==='interpet'
+  ?`<svg viewBox="0 0 404 407" aria-hidden="true">${LOGOS.interpet.p.slice(0,4).map((p,i)=>`<path d="${p.d}" fill="currentColor" fill-rule="${p.r}"${i?'':' opacity=".45"'}/>`).join('')}</svg>`
+  :'<svg viewBox="0 0 170 172" aria-hidden="true"><path d="M30 22H154a12 12 0 0 1 12 12V48A120 120 0 0 1 46 168H16V36a14 14 0 0 1 14-14Z" fill="none" stroke="currentColor" stroke-width="10"/><path d="M113 0V99a14 14 0 0 1-14 14H0A113 113 0 0 1 113 0Z" fill="currentColor"/></svg>';
 function pessoas(foco){
-  const l=lista();$('vazio').hidden=l.length>0;
+  const l=lista(),J=BRANDS[S.brand].juntas;$('vazio').hidden=l.length>0;
+  document.querySelectorAll('.cabeca,#pessoas').forEach(x=>x.classList.toggle('juntas',!!J));
   $('pessoas').replaceChildren(...l.map((p,i)=>{
     const d=document.createElement('div');d.className='pessoa';
-    d.innerHTML=`<input type="text" class="nome" autocomplete="off" placeholder="Nome e sobrenome" aria-label="Nome da pessoa ${i+1}"><input type="text" class="dia" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00" aria-label="Dia da pessoa ${i+1}"><button type="button" class="tirar" aria-label="Remover pessoa ${i+1}">${X}</button>`;
-    const [n,dia,b]=d.children,valida=()=>dia.setAttribute('aria-invalid',!!dia.value&&!diaOk(dia.value));
-    n.value=p.n;dia.value=p.d;valida();
+    d.innerHTML=`<input type="text" class="nome" autocomplete="off" placeholder="Nome e sobrenome" aria-label="Nome da pessoa ${i+1}">${J?`<div class="qual" role="group" aria-label="Empresa da pessoa ${i+1}">${J.map(k=>`<button type="button" data-e="${k}" title="${EMPRESAS[k]}" aria-label="${EMPRESAS[k]}">${simboloBotao(k)}</button>`).join('')}</div>`:''}<input type="text" class="dia" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00" aria-label="Dia da pessoa ${i+1}"><button type="button" class="tirar" aria-label="Remover pessoa ${i+1}">${X}</button>`;
+    const n=d.querySelector('.nome'),dia=d.querySelector('.dia'),b=d.querySelector('.tirar'),qs=[...d.querySelectorAll('.qual button')],marca=()=>qs.forEach(q=>q.setAttribute('aria-pressed',q.dataset.e===(p.e||'interplan'))),valida=()=>dia.setAttribute('aria-invalid',!!dia.value&&!diaOk(dia.value));
+    n.value=p.n;dia.value=p.d;valida();marca();
+    qs.forEach(q=>q.onclick=()=>{p.e=q.dataset.e;marca();mudou()});
     n.oninput=()=>{p.n=n.value;mudou()};
     dia.oninput=()=>{p.d=dia.value=dia.value.replace(/\D/g,'');valida();mudou()};
     dia.onkeydown=e=>{if(e.key==='Enter')$('add').click()};
@@ -259,7 +269,7 @@ $('empresas').addEventListener('change',e=>{S.brand=e.target.value;tela();salvar
 $('mes').onchange=()=>{S.mes=+$('mes').value;tela();salvar()};
 $('frase').oninput=()=>{S.frase=$('frase').value;mudou()};
 document.querySelectorAll('.abas button').forEach(b=>b.onclick=()=>{S.fmt=b.dataset.f;tela();salvar()});
-$('add').onclick=()=>{lista().push({n:'',d:''});pessoas(lista().length-1);mudou()};
+$('add').onclick=()=>{lista().push({n:'',d:'',e:lista().at(-1)?.e||'interplan'});pessoas(lista().length-1);mudou()};
 let desfaz=null;
 $('limpar').onclick=()=>{
   if(desfaz&&desfaz.k===chave()&&!lista().length){S.listas[desfaz.k]=desfaz.l;desfaz=null;$('limpar').textContent='Limpar lista'}
@@ -269,12 +279,13 @@ $('limpar').onclick=()=>{
 function lerLista(t){
   const ok=[];let fora=0;
   for(const bruto of t.split('\n')){
-    const l=bruto.trim();if(!l)continue;
+    let l=bruto.trim();if(!l)continue;
+    const e=/\binterpet\b/i.test(l)?'interpet':'interplan';l=l.replace(/[(\[]?\binterp(?:et|lan)\b[)\]]?/ig,' ');
     const iso=l.match(/\b\d{4}-(\d{1,2})-(\d{1,2})\b/),br=!iso&&l.match(/\b(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*\d{2,4})?\b/),so=!iso&&!br&&l.match(/\b(\d{1,2})\b/),m=iso||br||so;
     const dia=iso?+iso[2]:m?+m[1]:'',mes=iso?+iso[1]:br?+br[2]:null;
     if(mes&&mes!==S.mes+1){fora++;continue}
     const n=(m?l.replace(m[0],' '):l).replace(/[\t;,|]+/g,' ').replace(/\s+/g,' ').replace(/^[\s•*\-–:]+|[\s\-–:]+$/g,'');
-    if(n)ok.push({n,d:dia===''?'':String(dia)});
+    if(n)ok.push({n,d:dia===''?'':String(dia),e});
   }
   return {ok:ok.sort((a,b)=>(+a.d||99)-(+b.d||99)),fora};
 }
@@ -320,7 +331,7 @@ async function baixar(ext){
   const b=ext==='pdf'?await pdf():await blob('image/png');
   if(!b){toast('Não foi possível gerar o arquivo');return}
   const mes=MESES[S.mes].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const nome=`aniversariantes-${mes}-${S.brand}-${S.fmt==='paisagem'?'a4-deitado':'a4-em-pe'}.${ext}`;
+  const nome=`aniversariantes-${mes}-${BRANDS[S.brand].arquivo||S.brand}-${S.fmt==='paisagem'?'a4-deitado':'a4-em-pe'}.${ext}`;
   if(dl){
     try{await dl.save({filename:nome,data:b});toast('Arte salva')}
     catch(e){toast(e&&e.code==='declined'?'Download cancelado':'Não foi possível salvar aqui')}
@@ -335,6 +346,13 @@ $('png').onclick=()=>baixar('png');$('pdf').onclick=()=>baixar('pdf');
 /* ---------- Início ---------- */
 function iniciar(d){
   const g=d&&d.listas?d:store.get('ip-aniver');
+  if(g&&g.listas){ /* listas antigas da Interpet entram na lista conjunta */
+    if(g.brand==='interpet')g.brand='interplan';
+    for(const k of Object.keys(g.listas))if(k.startsWith('interpet-')){
+      const j=k.replace('interpet-','interplan-');
+      g.listas[j]=[...(g.listas[j]||[]),...g.listas[k].map(p=>({...p,e:'interpet'}))];delete g.listas[k];
+    }
+  }
   if(g&&BRANDS[g.brand]&&FMT[g.fmt]&&g.listas){Object.assign(S,g)}
   tela();
 }

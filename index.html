@@ -120,6 +120,23 @@ select:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
 .tirar svg{width:18px;height:18px}
 .cabeca{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:8px;margin-bottom:8px;font-weight:700;font-size:14px;color:var(--ink);padding-left:4px}
 .vazio{margin:0 0 12px;color:var(--muted);font-size:14px}
+.logos{display:flex;align-items:center;justify-content:center;gap:14px;height:38px;width:100%}
+.logos svg{flex:0 1 auto}
+.logos svg+svg{height:32px}
+.juntas .pessoa,.cabeca.juntas{grid-template-columns:minmax(0,1fr) 92px 64px 40px}
+.cabeca:not(.juntas) .so-juntas{display:none}
+.juntas .tirar{width:40px}
+.qual{display:flex;border:2px solid var(--borda-campo);border-radius:32px;overflow:hidden;height:48px;background:var(--campo)}
+.qual button{flex:1;display:grid;place-items:center;border:0;padding:0;background:none;color:var(--muted);cursor:pointer}
+.qual button[aria-pressed=true]{background:var(--verde-escuro);color:#fff}
+:root[data-modo=escuro] .qual button[aria-pressed=true]{background:var(--verde);color:#0B1A11}
+.qual button:focus-visible{outline-offset:-4px}
+.qual svg{width:24px;height:24px}
+@media(max-width:640px){
+  .juntas .pessoa{grid-template-columns:104px minmax(0,1fr) 44px;margin-bottom:18px}
+  .juntas .pessoa .nome{grid-column:1/-1}
+  .cabeca.juntas{display:none}
+}
 details textarea{margin:4px 0 12px;font-size:15px}
 details p{margin:4px 0 10px;font-size:14px;color:var(--muted)}
 .emp svg{max-width:88%}
@@ -151,7 +168,7 @@ details p{margin:4px 0 10px;font-size:14px;color:var(--muted)}
         <select id="mes"></select>
       </div>
       <h2 class="titulo">Aniversariantes</h2>
-      <div class="cabeca" aria-hidden="true"><span>Nome</span><span style="text-align:center">Dia</span><span></span></div>
+      <div class="cabeca" aria-hidden="true"><span>Nome</span><span class="so-juntas" style="text-align:center">Empresa</span><span style="text-align:center">Dia</span><span></span></div>
       <div id="pessoas"></div>
       <p class="vazio" id="vazio">Ninguém nesta lista ainda. Cada empresa e cada mês têm a sua.</p>
       <div class="acoes">
@@ -160,8 +177,8 @@ details p{margin:4px 0 10px;font-size:14px;color:var(--muted)}
       </div>
       <details>
         <summary>Colar lista pronta</summary>
-        <p>Uma pessoa por linha, com o nome e a data. Pode copiar direto do Excel.</p>
-        <textarea id="colar" rows="5" aria-label="Lista para colar" placeholder="Maria Souza 05/12&#10;José Lima 18/12"></textarea>
+        <p>Uma pessoa por linha, com o nome e a data. Pode copiar direto do Excel. Quem for da Interpet leva a palavra Interpet na linha.</p>
+        <textarea id="colar" rows="5" aria-label="Lista para colar" placeholder="Maria Souza 05/12&#10;José Lima 18/12 Interpet"></textarea>
         <button type="button" class="botao botao--contorno botao--pequeno" id="usar" style="margin-bottom:14px">Usar esta lista</button>
       </details>
     </div>

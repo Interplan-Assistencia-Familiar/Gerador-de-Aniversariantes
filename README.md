@@ -13,13 +13,16 @@ Os dois saem em PNG ou PDF.
 
 ## O que é fixo e o que é editável
 
-**Empresa:** Interplan, Interpet, Amax, Clínica Dearo ou Amor Eterno. Cada marca tem logo, cores e símbolo próprios.
+**Empresa:** Interplan e Interpet (juntas), Amax, Clínica Dearo ou Amor Eterno. Cada marca tem logo, cores e símbolo próprios.
+
+**Interplan e Interpet** saem na mesma arte, no verde da Interplan e com os dois logos. O símbolo ao lado do nome mostra a empresa da pessoa: folha para Interplan, cachorro para Interpet.
 
 **Fixo:** título "Aniversariantes do mês", logo e layout.
 
 **Editável:**
 - Mês
 - Aniversariantes (nome e dia), um a um ou colando uma lista do Excel em "Colar lista pronta"
+- Empresa de cada pessoa (só na arte Interplan e Interpet). Na lista colada, quem é da Interpet leva a palavra "Interpet" na linha
 - Frase (só no A4 em pé, no máximo 2 linhas)
 
 Os nomes são ordenados pelo dia e se reorganizam em colunas conforme a quantidade. Se a lista ficar longa demais, a tela avisa.
