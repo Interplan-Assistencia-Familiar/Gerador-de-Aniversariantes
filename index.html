@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de Aniversariantes Interplan</title>
+<meta name="claude:search" content="Gerador da arte de aniversariantes do mês para as empresas do grupo Interplan. A pessoa escolhe a empresa, o mês e a lista de nomes com o dia, vê o cartaz A4 em pé ou deitado e baixa em PNG ou PDF. Visual verde e branco, com confetes e balões dourados na arte.">
+<meta name="theme-color" content="#106134">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Livvic:wght@300;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Final Six (Adobe Fonts). Só carrega fora do Claude; sem ela, a arte usa Livvic. -->
+<link href="https://use.typekit.net/ocm0ozh.css" rel="stylesheet">
+<style>
+:root{
+  --verde-escuro:#106134;--verde:#75BF00;--verde-hover:#68AB00;
+  --bg:#FFFFFF;--card:#FFFFFF;--suave:#F1F7EA;--ink:#106134;--texto:#1E3A28;--muted:#4A5A50;
+  --linha:#D9D9D9;--campo:#FFFFFF;--borda-campo:#106134;--sombra:0 10px 30px rgba(16,97,52,.12);
+  --logo-texto:#026838;--rodape:#106134;--aviso-bg:#FFF4E2;--aviso:#8A4B00;color-scheme:light}
+:root[data-modo=escuro]{
+  --bg:#0B1A11;--card:#11251A;--suave:#0F2117;--ink:#E3F1E7;--texto:#D3E6D9;--muted:#9DB8A6;
+  --linha:#24402F;--campo:#0E1F15;--borda-campo:#3E7A55;--sombra:0 10px 30px rgba(0,0,0,.35);
+  --logo-texto:#FFFFFF;--rodape:#0A3A20;--aviso-bg:#2E2414;--aviso:#F2B866;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--texto);font:16px/1.45 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background-color .2s,color .2s}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.container{max-width:1252px;margin:0 auto;padding:0 24px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* Cabeçalho */
+.cab{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:44px;padding-bottom:36px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:20px}
+.marca svg{width:240px;height:auto;display:block}
+.divisor{width:1px;height:62px;margin-left:36px;background:var(--ink);opacity:.8}
+.marca p{margin:0;font-size:17px;line-height:1.25;color:var(--ink)}
+.modo{display:flex;gap:4px;padding:4px;border:2px solid var(--borda-campo);border-radius:32px;background:var(--campo)}
+.modo button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-radius:28px;background:none;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer}
+.modo button[aria-pressed=true]{background:var(--verde-escuro);color:#fff}
+:root[data-modo=escuro] .modo button[aria-pressed=true]{background:var(--verde);color:#0B1A11}
+.modo svg{width:18px;height:18px}
+
+/* Conteúdo */
+.conteudo{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:40px;align-items:start;padding-bottom:72px}
+.titulo{font-size:22px;font-weight:700;color:var(--ink);margin:0 0 16px}
+.bloco+.bloco{margin-top:36px}
+.empresas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0;border:0}
+.emp{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:96px;padding:14px 12px 10px;border:2px solid var(--linha);border-radius:16px;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.emp:hover{box-shadow:var(--sombra)}
+.emp input{position:absolute;opacity:0;pointer-events:none}
+.emp svg{height:38px;width:auto;max-width:100%}
+.emp span{font-size:12px;font-weight:600;color:#4A5A50}
+.emp:has(input:checked){border-color:var(--verde);box-shadow:0 0 0 3px rgba(117,191,0,.28)}
+.emp:has(input:focus-visible){outline:3px solid var(--verde);outline-offset:2px}
+.emp .neutro{display:grid;place-items:center;height:38px;padding:0 14px;border:1.5px dashed #9AA39D;border-radius:10px;font-size:13px;font-weight:700;color:#222}
+.emp.ultimo{grid-column:1/-1}
+.campo{display:grid;gap:8px;margin-bottom:20px}
+label,.rotulo{font-weight:700;font-size:15px;color:var(--ink)}
+.dica{font-weight:500;font-size:13px;color:var(--muted)}
+input[type=text],textarea{width:100%;border:2px solid var(--borda-campo);background:var(--campo);color:var(--texto);font-size:16px;outline:none}
+input[type=text]{height:52px;padding:0 22px;border-radius:32px}
+textarea{padding:14px 20px;border-radius:22px;resize:vertical;min-height:140px;line-height:1.45}
+input[type=text]:focus,textarea:focus{border-color:var(--verde);box-shadow:0 0 0 3px rgba(117,191,0,.3)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
+.fixo{display:flex;gap:10px;align-items:flex-start;background:var(--suave);border-radius:16px;padding:14px 16px;font-size:14px;color:var(--muted);margin-bottom:22px}
+.fixo b{color:var(--ink)}
+.fixo svg{flex:none;width:20px;height:20px;margin-top:1px;color:var(--ink)}
+.acoes{display:flex;gap:10px;flex-wrap:wrap}
+.botao{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border:2px solid transparent;border-radius:32px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;transition:background-color .15s,transform .1s}
+.botao:active{transform:translateY(1px)}
+.botao--verde{background:var(--verde);color:#fff}
+.botao--verde:hover{background:var(--verde-hover)}
+.botao--contorno{border-color:var(--borda-campo);color:var(--ink);background:var(--campo)}
+.botao--contorno:hover{background:var(--suave)}
+.botao--pequeno{min-height:44px;padding:0 18px;font-size:14px}
+.botao svg{width:20px;height:20px}
+
+/* Prévia */
+.palco{position:sticky;top:20px}
+.abas{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.abas button{min-height:44px;padding:0 18px;border:2px solid var(--borda-campo);border-radius:32px;background:var(--campo);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.abas button[aria-selected=true]{background:var(--verde-escuro);border-color:var(--verde-escuro);color:#fff}
+:root[data-modo=escuro] .abas button[aria-selected=true]{background:var(--verde);border-color:var(--verde);color:#0B1A11}
+.moldura{display:flex;justify-content:center;background:var(--suave);border:1px solid var(--linha);border-radius:16px;padding:clamp(14px,2.4vw,28px)}
+canvas{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
+#cv.retrato{max-width:560px}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.medida{font-size:14px;color:var(--muted);font-weight:500}
+.aviso{display:none;background:var(--aviso-bg);color:var(--aviso);border-radius:12px;padding:10px 14px;font-size:14px;margin-top:12px}
+.aviso.on{display:block}
+details{margin-top:28px;border:1px solid var(--linha);border-radius:16px;padding:6px 18px;background:var(--card)}
+summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px;display:flex;align-items:center}
+
+details .botao{margin-bottom:14px}
+
+/* Rodapé */
+.rodape{background:var(--rodape);color:#fff;border-radius:64px 64px 0 0}
+.rodape .container{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-top:48px;padding-bottom:48px}
+.rodape svg{width:210px;height:auto}
+.rodape p{margin:0;font-size:14px;line-height:1.5;opacity:.9}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:var(--verde-escuro);color:#fff;padding:12px 22px;border-radius:32px;font-size:14px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:980px){.conteudo{grid-template-columns:minmax(0,1fr)}.palco{position:static}}
+@media(max-width:640px){
+  .cab{padding-top:24px;padding-bottom:20px}.marca svg{width:170px}.divisor{margin-left:4px;height:48px}.marca p{font-size:14px}
+  .rodape{border-radius:36px 36px 0 0}.modo{width:100%}.modo button{flex:1;justify-content:center}
+}
+
+/* Lista de aniversariantes */
+select{width:100%;height:52px;padding:0 44px 0 22px;border:2px solid var(--borda-campo);border-radius:32px;background:var(--campo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2375BF00' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center/18px;color:var(--texto);font:inherit;font-size:16px;appearance:none}
+select:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.pessoa{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:8px;margin-bottom:10px;align-items:center}
+.pessoa input[type=text]{height:48px;padding:0 18px}
+.pessoa .dia{text-align:center;padding:0 6px}
+.pessoa .dia[aria-invalid=true]{border-color:#D9480F}
+.tirar{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.tirar:hover{background:var(--suave);color:var(--ink)}
+.tirar svg{width:18px;height:18px}
+.cabeca{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:8px;margin-bottom:8px;font-weight:700;font-size:14px;color:var(--ink);padding-left:4px}
+.vazio{margin:0 0 12px;color:var(--muted);font-size:14px}
+details textarea{margin:4px 0 12px;font-size:15px}
+details p{margin:4px 0 10px;font-size:14px;color:var(--muted)}
+.emp svg{max-width:88%}
+.barra .acoes{justify-content:flex-end}
+</style>
+</head>
+<body>
+<header class="container cab">
+  <div class="marca">
+    <span id="logo-topo" aria-label="Interplan" role="img"></span>
+    <span class="divisor" aria-hidden="true"></span>
+    <p>Aniversariantes<br><strong>Arte do mês em A4</strong></p>
+  </div>
+  <div class="modo" role="group" aria-label="Aparência da página">
+    <button type="button" data-m="claro" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Claro</button>
+    <button type="button" data-m="escuro" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>Escuro</button>
+  </div>
+</header>
+
+<main class="container conteudo">
+  <section aria-label="Dados da arte">
+    <div class="bloco">
+      <h2 class="titulo">Empresa</h2>
+      <fieldset class="empresas" id="empresas"><legend class="sr">Escolha a empresa</legend></fieldset>
+    </div>
+    <div class="bloco">
+      <div class="campo">
+        <label for="mes">Mês</label>
+        <select id="mes"></select>
+      </div>
+      <h2 class="titulo">Aniversariantes</h2>
+      <div class="cabeca" aria-hidden="true"><span>Nome</span><span style="text-align:center">Dia</span><span></span></div>
+      <div id="pessoas"></div>
+      <p class="vazio" id="vazio">Ninguém nesta lista ainda. Cada empresa e cada mês têm a sua.</p>
+      <div class="acoes">
+        <button type="button" class="botao botao--contorno botao--pequeno" id="add">Adicionar pessoa</button>
+        <button type="button" class="botao botao--contorno botao--pequeno" id="limpar">Limpar lista</button>
+      </div>
+      <details>
+        <summary>Colar lista pronta</summary>
+        <p>Uma pessoa por linha, com o nome e a data. Pode copiar direto do Excel.</p>
+        <textarea id="colar" rows="5" aria-label="Lista para colar" placeholder="Maria Souza 05/12&#10;José Lima 18/12"></textarea>
+        <button type="button" class="botao botao--contorno botao--pequeno" id="usar" style="margin-bottom:14px">Usar esta lista</button>
+      </details>
+    </div>
+    <div class="bloco" id="campo-frase">
+      <div class="campo">
+        <label for="frase">Frase <span class="dica">· só no A4 em pé, uma linha por linha</span></label>
+        <textarea id="frase" rows="2" style="min-height:84px"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="palco" aria-label="Prévia da arte">
+    <div class="abas" role="tablist">
+      <button role="tab" id="t-retrato" aria-selected="true" data-f="retrato">A4 em pé</button>
+      <button role="tab" id="t-paisagem" aria-selected="false" data-f="paisagem">A4 deitado</button>
+    </div>
+    <div class="moldura"><canvas id="cv" class="retrato" width="2480" height="3508" role="img" aria-label="Prévia da arte de aniversariantes"></canvas></div>
+    <div class="aviso" id="aviso" role="status"></div>
+    <div class="barra">
+      <span class="medida" id="medida"></span>
+      <div class="acoes">
+        <button type="button" class="botao botao--contorno" id="pdf">Baixar PDF</button>
+        <button type="button" class="botao botao--verde" id="png">Baixar PNG</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="container">
+    <span id="logo-rodape" aria-label="Interplan" role="img"></span>
+    <p>Ferramenta interna do grupo Interplan.<br>As artes seguem o padrão de cada marca.</p>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="logos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
